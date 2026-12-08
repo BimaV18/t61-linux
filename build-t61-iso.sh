@@ -12,6 +12,12 @@ B=/var/tmp/t61build
 
 MIRROR="Server=https://archive.archlinux.org/repos/$SNAP/\$repo/os/\$arch"
 echo "$MIRROR" > /etc/pacman.d/mirrorlist
+# Sleutelbos van dezelfde datum als de pakketten (anders: "key is disabled")
+pacman -Syy --noconfirm
+pacman -S --noconfirm archlinux-keyring
+rm -rf /etc/pacman.d/gnupg
+pacman-key --init
+pacman-key --populate archlinux
 pacman -Syyuu --noconfirm
 pacman -S --needed --noconfirm archiso base-devel git sudo
 
@@ -231,6 +237,10 @@ echo "Wachtwoord voor root:"; arch-chroot /mnt passwd root
 arch-chroot /mnt pacman -Q sudo >/dev/null && echo '%wheel ALL=(ALL:ALL) ALL' > /mnt/etc/sudoers.d/wheel
 echo '[[ -z $DISPLAY && $(tty) == /dev/tty1 ]] && exec startx' > "/mnt/home/$U/.bash_profile"
 arch-chroot /mnt chown "$U:$U" "/home/$U/.bash_profile"
+rm -f /mnt/etc/systemd/system/etc-pacman.d-gnupg.mount /mnt/etc/systemd/system/pacman-init.service \
+      /mnt/etc/systemd/system/*.wants/pacman-init.service
+arch-chroot /mnt pacman-key --init
+arch-chroot /mnt pacman-key --populate archlinux
 arch-chroot /mnt mkinitcpio -P
 arch-chroot /mnt grub-install --target=i386-pc "$D"
 arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
