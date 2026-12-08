@@ -1,0 +1,15 @@
+name: Bouw T61 ISO
+on: workflow_dispatch
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bouw in Arch-container
+        run: docker run --rm --privileged -v "$PWD":/src -w /src archlinux:latest bash build-t61-iso.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: t61-linux-iso
+          path: out/
+          if-no-files-found: error
